@@ -1,3 +1,6 @@
+.idea
+.openidea
+.vscode
 node_modules
 dist
 .turbo
