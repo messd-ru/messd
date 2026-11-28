@@ -70,6 +70,33 @@ test.describe('Звонок', { tag: '@media' }, () => {
 		await expect(anna.page.getByTestId('waiting-stage')).toBeVisible()
 	})
 
+	test('один на один: видео собеседника приходит в полном разрешении', async ({
+		browser,
+	}) => {
+		const anna = await participant(browser, 'Аня')
+		const ivan = await participant(browser, 'Иван')
+		const room = await createRoom(anna.session.token)
+
+		await joinCall(anna.page, room.code)
+		await joinCall(ivan.page, room.code)
+		await expectRemoteVideo(anna.page, 'Иван')
+
+		const captured = await ivan.page
+			.getByTestId('self-pip')
+			.locator('video')
+			.evaluate((video: HTMLVideoElement) => video.videoWidth)
+		expect(captured).toBeGreaterThan(0)
+		await expect
+			.poll(
+				() =>
+					tile(anna.page, 'Иван')
+						.locator('video')
+						.evaluate((video: HTMLVideoElement) => video.videoWidth),
+				{ timeout: 30_000 },
+			)
+			.toBe(captured)
+	})
+
 	test('раскладка «рядом» и зашифрованный чат', async ({ browser, isMobile }) => {
 		const anna = await participant(browser, 'Аня')
 		const ivan = await participant(browser, 'Иван')

@@ -579,17 +579,17 @@ export class RoomSession {
 			const focused =
 				state.pinnedId === peerId ||
 				(state.layoutGroup === 'speaker' && state.activeSpeakerId === peerId)
-			let layer =
-				count <= 1 || focused
-					? 2
-					: state.layoutGroup === 'speaker'
-						? 0
-						: count <= 3
-							? 2
-							: count <= 5
-								? 1
-								: 0
-			if (compact) layer = Math.min(layer, 1)
+			const prominent = count <= 1 || focused
+			let layer = prominent
+				? 2
+				: state.layoutGroup === 'speaker'
+					? 0
+					: count <= 3
+						? 2
+						: count <= 5
+							? 1
+							: 0
+			if (compact && !prominent) layer = Math.min(layer, 1)
 			if (consumer.appData.layer === layer) continue
 			consumer.appData.layer = layer
 			void signaling
