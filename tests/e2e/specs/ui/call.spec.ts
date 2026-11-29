@@ -56,7 +56,11 @@ test.describe('Звонок', { tag: '@media' }, () => {
 		)
 
 		await ivan.page.getByRole('button', { name: 'Выключить микрофон' }).click()
-		await expect(anna.page.getByLabel('Микрофон собеседника выключен')).toBeVisible()
+		await expect(
+			isMobile
+				? anna.page.getByLabel('Микрофон собеседника выключен')
+				: tile(anna.page, 'Иван').getByLabel('Микрофон выключен'),
+		).toBeVisible()
 
 		await ivan.page.getByRole('button', { name: 'Завершить звонок' }).click()
 		await expect(ivan.page).toHaveURL(/\/$/)
@@ -82,7 +86,7 @@ test.describe('Звонок', { tag: '@media' }, () => {
 		await expectRemoteVideo(anna.page, 'Иван')
 
 		const captured = await ivan.page
-			.getByTestId('self-pip')
+			.locator('[data-testid="self-pip"], [data-testid="video-tile"][data-peer="self"]')
 			.locator('video')
 			.evaluate((video: HTMLVideoElement) => video.videoWidth)
 		expect(captured).toBeGreaterThan(0)
@@ -97,7 +101,10 @@ test.describe('Звонок', { tag: '@media' }, () => {
 			.toBe(captured)
 	})
 
-	test('раскладка «рядом» и зашифрованный чат', async ({ browser, isMobile }) => {
+	test('раскладка «рядом» по умолчанию и зашифрованный чат', async ({
+		browser,
+		isMobile,
+	}) => {
 		const anna = await participant(browser, 'Аня')
 		const ivan = await participant(browser, 'Иван')
 		const room = await createRoom(anna.session.token)
@@ -106,13 +113,26 @@ test.describe('Звонок', { tag: '@media' }, () => {
 		await expect(anna.page.getByTestId('call-view')).toHaveAttribute('data-mode', 'pair')
 
 		if (!isMobile) {
-			await openMore(anna.page)
-			await anna.page.getByRole('menuitem', { name: 'Рядом, на равных' }).click()
 			await expect(tile(anna.page, 'Иван')).toBeVisible()
+			await expect(
+				anna.page.locator('[data-testid="video-tile"][data-peer="self"]'),
+			).toBeVisible()
+			await expect(anna.page.getByTestId('self-pip')).toHaveCount(0)
 			await expect(anna.page.getByText('Сквозное шифрование')).toBeVisible()
 			await expect(
 				anna.page.getByRole('button', { name: 'Завершить звонок' }),
 			).toHaveText('Завершить')
+
+			await openMore(anna.page)
+			await anna.page.getByRole('menuitem', { name: 'Собеседник на весь экран' }).click()
+			await expect(anna.page.getByTestId('self-pip')).toBeVisible()
+			await expect(
+				anna.page.locator('[data-testid="video-tile"][data-peer="self"]'),
+			).toHaveCount(0)
+
+			await openMore(anna.page)
+			await anna.page.getByRole('menuitem', { name: 'Рядом, на равных' }).click()
+			await expect(anna.page.getByTestId('self-pip')).toHaveCount(0)
 		}
 
 		const openChat = async (page: Page) => {

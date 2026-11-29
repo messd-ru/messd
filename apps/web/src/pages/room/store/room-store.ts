@@ -71,7 +71,7 @@ const initialState: Omit<RoomState, 'code'> = {
 	media: {},
 	activeSpeakerId: null,
 	pinnedId: null,
-	layoutPair: 'focus',
+	layoutPair: 'split',
 	layoutGroup: 'grid',
 	panel: null,
 	inviteOpen: false,
