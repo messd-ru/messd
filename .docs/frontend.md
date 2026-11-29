@@ -67,7 +67,7 @@ src/
 | 1a, 1h — главная                       | `pages/home/home-page.tsx`                                   |
 | 1b, 1i — лобби                         | `pages/room/components/lobby/lobby.tsx`                      |
 | 1c, 1j — 1-на-1, вариант A             | `call/pair-stage.tsx` (`layoutPair = focus`)                 |
-| 1d — 1-на-1, вариант B                 | `call/pair-stage.tsx` (`layoutPair = split`)                 |
+| 1d — 1-на-1, вариант B                 | `call/pair-stage.tsx` (`layoutPair = split`, по умолчанию)   |
 | 1e, 1k — группа, сетка                 | `call/group-stage.tsx`                                       |
 | 1f — группа, говорящий крупно          | `call/group-stage.tsx` (`layoutGroup = speaker`)             |
 | 1g, 1l — участники                     | `panels/participants-panel.tsx`                              |

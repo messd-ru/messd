@@ -191,7 +191,8 @@ export function createSignalingController({
 			if (room.banned.has(guest.id)) throw errors.forbidden()
 
 			const requested = data.peerId ? room.peers.get(data.peerId) : undefined
-			const existing = requested?.guestId === guest.id ? requested : room.findPeerByGuest(guest.id)
+			const existing =
+				requested?.guestId === guest.id ? requested : room.findPeerByGuest(guest.id)
 			const rejoining = Boolean(existing)
 
 			let peer: Peer
